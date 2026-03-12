@@ -32,7 +32,7 @@ class SortRuleWidget(QGroupBox):
 
         row1.addWidget(QLabel("列名:"))
         self.col_edit = QLineEdit()
-        self.col_edit.setPlaceholderText("例如：单位名称（简称）")
+        self.col_edit.setPlaceholderText("例如：单位名称")
         row1.addWidget(self.col_edit)
 
         self.enable_checkbox = QCheckBox("启用")
@@ -584,7 +584,7 @@ class ExcelSorterApp(QWidget):
         self.fill_demo_data()
 
     def fill_demo_data(self):
-        self.sheet_edit.setText("表2")
+        self.sheet_edit.setText("Sheet1")
         self.output_edit.setText("sorted.xlsx")
 
         if not self.rule_widgets:
@@ -592,7 +592,7 @@ class ExcelSorterApp(QWidget):
 
         demo_rule = {
             "enabled": True,
-            "column": "单位名称（简称）",
+            "column": "单位名称",
             "sort_mode": "正序",
             "numeric_sort": False,
             "mapping": {
@@ -610,6 +610,7 @@ class ExcelSorterApp(QWidget):
                 "动研": "动研所",
                 "病原": "病原所",
                 "血研": "血研所",
+                "血液病医院": "血研所",
                 "放射": "放射所",
                 "医工": "医工所",
                 "皮研": "皮研所",
