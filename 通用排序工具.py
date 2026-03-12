@@ -95,6 +95,14 @@ class SortRuleWidget(QGroupBox):
         self.map_text.setFixedHeight(120)
         layout.addWidget(self.map_text)
 
+        # 第6行：限制勾选
+        map_option_row = QHBoxLayout()
+        self.mapping_must_in_order_checkbox = QCheckBox("限制映射结果必须出现在排序顺序文本中")
+        self.mapping_must_in_order_checkbox.setChecked(True)
+        map_option_row.addWidget(self.mapping_must_in_order_checkbox)
+        map_option_row.addStretch()
+        layout.addLayout(map_option_row)
+
         self.setLayout(layout)
 
     def move_up(self):
@@ -133,26 +141,65 @@ class SortRuleWidget(QGroupBox):
 
         return [x.strip() for x in text.split(sep) if x.strip()]
 
+    def validate_mapping_against_order(self, mapping: Dict[str, str], order: List[str]):
+        """
+        勾选“限制映射结果必须出现在排序顺序文本中”时：
+        映射表中每个 key=value 的 value 必须出现在排序顺序文本中。
+        """
+        if not self.mapping_must_in_order_checkbox.isChecked():
+            return
+
+        if not mapping:
+            return
+
+        if not order:
+            raise ValueError(
+                f"排序条件 #{self.index + 1} 已勾选“限制映射结果必须出现在排序顺序文本中”，"
+                f"但“排序顺序文本”为空，无法校验映射表。"
+            )
+
+        invalid_items = []
+        for k, v in mapping.items():
+            if v not in order:
+                invalid_items.append(f"{k}={v}")
+
+        if invalid_items:
+            raise ValueError(
+                f"排序条件 #{self.index + 1} 的映射表中，以下映射结果未出现在“排序顺序文本”中：\n"
+                + "\n".join(invalid_items)
+            )
+
+
+    def get_validated_mapping_and_order(self) -> Tuple[Dict[str, str], List[str]]:
+        mapping = self.parse_map_text()
+        order = self.parse_order_text()
+        self.validate_mapping_against_order(mapping, order)
+        return mapping, order
+
     def get_rule_config(self) -> Dict[str, Any]:
+        mapping, order = self.get_validated_mapping_and_order()
         return {
             "enabled": self.enable_checkbox.isChecked(),
             "column": self.col_edit.text().strip(),
             "sort_mode": self.sort_mode_combo.currentText(),
             "numeric_sort": self.numeric_checkbox.isChecked(),
-            "mapping": self.parse_map_text(),
+            "mapping": mapping,
             "order_text_raw": self.order_text.toPlainText(),
             "order_separator": self.sep_edit.text(),
+            "mapping_must_in_order": self.mapping_must_in_order_checkbox.isChecked(),
         }
-
+    
     def get_rule_runtime(self) -> Dict[str, Any]:
+        mapping, order = self.get_validated_mapping_and_order()
         return {
             "enabled": self.enable_checkbox.isChecked(),
             "column": self.col_edit.text().strip(),
             "sort_mode": self.sort_mode_combo.currentText(),
             "numeric_sort": self.numeric_checkbox.isChecked(),
-            "mapping": self.parse_map_text(),
-            "order": self.parse_order_text(),
+            "mapping": mapping,
+            "order": order,
             "order_text_raw": self.order_text.toPlainText(),
+            "mapping_must_in_order": self.mapping_must_in_order_checkbox.isChecked(),
         }
 
     def load_rule_config(self, config: Dict[str, Any]):
@@ -171,6 +218,10 @@ class SortRuleWidget(QGroupBox):
         mapping = config.get("mapping", {})
         map_lines = [f"{k}={v}" for k, v in mapping.items()]
         self.map_text.setPlainText("\n".join(map_lines))
+
+        self.mapping_must_in_order_checkbox.setChecked(
+            config.get("mapping_must_in_order", True)
+        )
 
     def refresh_title(self):
         self.setTitle(f"排序条件 #{self.index + 1}")
