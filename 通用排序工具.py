@@ -100,6 +100,11 @@ class SortRuleWidget(QGroupBox):
         self.mapping_must_in_order_checkbox = QCheckBox("限制映射结果必须出现在排序顺序文本中")
         self.mapping_must_in_order_checkbox.setChecked(True)
         map_option_row.addWidget(self.mapping_must_in_order_checkbox)
+
+        self.replace_mapped_value_checkbox = QCheckBox("命中映射后，导出时将原值替换为映射结果")
+        self.replace_mapped_value_checkbox.setChecked(True)
+        map_option_row.addWidget(self.replace_mapped_value_checkbox)
+
         map_option_row.addStretch()
         layout.addLayout(map_option_row)
 
@@ -187,6 +192,7 @@ class SortRuleWidget(QGroupBox):
             "order_text_raw": self.order_text.toPlainText(),
             "order_separator": self.sep_edit.text(),
             "mapping_must_in_order": self.mapping_must_in_order_checkbox.isChecked(),
+            "replace_mapped_value": self.replace_mapped_value_checkbox.isChecked(),
         }
     
     def get_rule_runtime(self) -> Dict[str, Any]:
@@ -200,6 +206,7 @@ class SortRuleWidget(QGroupBox):
             "order": order,
             "order_text_raw": self.order_text.toPlainText(),
             "mapping_must_in_order": self.mapping_must_in_order_checkbox.isChecked(),
+            "replace_mapped_value": self.replace_mapped_value_checkbox.isChecked(),
         }
 
     def load_rule_config(self, config: Dict[str, Any]):
@@ -221,6 +228,9 @@ class SortRuleWidget(QGroupBox):
 
         self.mapping_must_in_order_checkbox.setChecked(
             config.get("mapping_must_in_order", True)
+        )
+        self.replace_mapped_value_checkbox.setChecked(
+            config.get("replace_mapped_value", True)
         )
 
     def refresh_title(self):
@@ -696,6 +706,9 @@ class ExcelSorterApp(QWidget):
                 QMessageBox.warning(self, "提示", "请至少配置一个启用的排序条件。")
                 return
 
+            # 先按规则把命中映射的原始数据替换成标准值
+            self.apply_mapping_replacement(df, rules)
+
             # 先检查列是否存在
             missing_cols = []
             for i, rule in enumerate(rules, start=1):
@@ -747,6 +760,30 @@ class ExcelSorterApp(QWidget):
             detail = traceback.format_exc()
             QMessageBox.critical(self, "错误", f"处理失败：\n{e}\n\n详细信息：\n{detail}")
 
+    def apply_mapping_replacement(self, df: pd.DataFrame, rules: List[Dict[str, Any]]):
+        """
+        对勾选了“命中映射后，导出时将原值替换为映射结果”的规则，
+        在排序前直接把原列数据替换成映射后的标准值。
+        """
+        for rule in rules:
+            col = rule["column"]
+            mapping = rule.get("mapping", {})
+            replace_mapped_value = rule.get("replace_mapped_value", False)
+
+            if not replace_mapped_value:
+                continue
+            if not mapping:
+                continue
+            if col not in df.columns:
+                continue
+
+            raw_series = df[col].astype(str).str.strip()
+            mapped_series = raw_series.map(mapping).fillna(raw_series)
+
+            # 尽量保留空值
+            null_mask = df[col].isna()
+            df[col] = mapped_series
+            df.loc[null_mask, col] = pd.NA
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
