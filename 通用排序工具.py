@@ -654,14 +654,16 @@ class ExcelSorterApp(QWidget):
             #     print("该列实际值: 无")
 
             if info["order_text_raw"].strip():
-                # print("order_text_raw:")
-                # print(info["order_text_raw"])
+                if order_hits:
+                    print("已经出现的排序顺序文本:", " , ".join(order_hits))
+                else:
+                    print("已经出现的排序顺序文本: 无")
 
                 missed_order = [x for x in order_list if x not in order_hits]
                 if missed_order:
-                    print("order_text_raw 未命中:", " , ".join(missed_order))
+                    print("排序顺序文本 未命中:", " , ".join(missed_order))
                 else:
-                    print("order_text_raw 未命中: 无")
+                    print("排序顺序文本 未命中: 无")
 
                 out_of_scope_values = [x for x in column_values if x not in order_list]
                 if out_of_scope_values:

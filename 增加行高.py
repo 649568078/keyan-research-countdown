@@ -20,7 +20,7 @@ if not file_path:
 wb = load_workbook(file_path)
 ws = wb["Sheet1"]
 
-extra_height = 10  # 每行额外增加的高度
+extra_height = 20  # 每行额外增加的高度
 default_height = ws.sheet_format.defaultRowHeight or 15
 
 for row in range(1, ws.max_row + 1):
