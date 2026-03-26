@@ -672,9 +672,11 @@ class ExcelSorterApp(QWidget):
 
                 # 生物所
                 "生物": "生物所",
+                "中国医学科学院医学生物学研究所":"生物所",
 
                 # 系统院
                 "系统": "系统院",
+                "系统所":"系统院",
                 "苏州系统医学研究所": "系统院",
 
                 # 护理学院
@@ -781,9 +783,6 @@ class ExcelSorterApp(QWidget):
                 QMessageBox.warning(self, "提示", "请至少配置一个启用的排序条件。")
                 return
 
-            # 先按规则把命中映射的原始数据替换成标准值
-            self.apply_mapping_replacement(df, rules)
-
             # 先检查列是否存在
             missing_cols = []
             for i, rule in enumerate(rules, start=1):
@@ -809,6 +808,9 @@ class ExcelSorterApp(QWidget):
                 ascending_list.extend(rule_ascending_list)
                 temp_cols.extend(rule_sort_cols)
                 debug_infos.append(debug_info)
+
+            # 真正导出前再替换
+            self.apply_mapping_replacement(df, rules)
 
             df_sorted = (
                 df.sort_values(by=sort_cols, ascending=ascending_list, kind="mergesort")
