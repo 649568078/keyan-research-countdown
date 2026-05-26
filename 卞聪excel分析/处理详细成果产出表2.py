@@ -2,10 +2,10 @@ import os
 import pandas as pd
 
 # 当前文件夹
-folder_path = r'F:\代码库\院校科研处\卞聪excel分析\人才养募\统计表格'
+folder_path = r'F:\代码库\院校科研处\卞聪excel分析\卞聪'
 
 # 输出文件
-output_path = r'.\汇总详细成果产出.xlsx'
+output_path = r'.\卞聪excel分析\汇总详细成果产出.xlsx'
 
 # 只配置分表名称，不再写死字段
 sections = [
@@ -87,7 +87,7 @@ for filename in os.listdir(folder_path):
                 print(f"文件 {filename} 没有 sheet：详细成果产出")
                 continue
 
-            df = pd.read_excel(file_path, sheet_name='详细成果产出', header=None)
+            df = pd.read_excel(file_path, sheet_name='详细成果产出', header=None, dtype=str)
 
             # 找到五个分表标题所在行
             section_positions = []

@@ -40,7 +40,7 @@ for filename in os.listdir(folder_path):
 
 if all_data:
     final_df = pd.concat(all_data, ignore_index=True)
-    final_df.to_excel(r'.\汇总数据.xlsx', index=False)
+    final_df.to_excel(r'.\卞聪excel分析\汇总数据.xlsx', index=False)
     print("已生成汇总文件：汇总数据.xlsx")
 else:
     print("没有找到任何数据。")
