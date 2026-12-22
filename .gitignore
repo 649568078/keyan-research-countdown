@@ -23,3 +23,8 @@ __pycache__/
 /研究生统计/整理结果.xlsx
 /研究生统计/数据台账临时.xlsx
 /网站PHP排查/结果/
+
+# 本机编辑器设置和原始输入
+/.vscode/settings.json
+/研究生统计/研究生统计.xlsx
+/网站PHP排查/原始地址.txt
