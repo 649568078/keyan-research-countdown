@@ -12,3 +12,14 @@ dist/文件分拣工具.exe
 卞聪excel分析/卞聪
 卞聪excel分析/魏文静
 通用工具/ahk抓抓.exe
+
+# 运行日志、缓存和打包产物
+@AutomationLog.txt
+__pycache__/
+/通用工具/dist/
+
+# 导出文件、统计结果和临时表
+/notification_export_*/
+/研究生统计/整理结果.xlsx
+/研究生统计/数据台账临时.xlsx
+/网站PHP排查/结果/
