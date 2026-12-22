@@ -1,0 +1,10 @@
+﻿/已下载/
+*.sqlite*
+*.log
+*.exe
+*.json
+*.spec
+*.csv
+__pycache__/
+build/
+*.xlsx
